@@ -203,6 +203,8 @@ You can change the MAC address of the WiFi interface by adding the following att
 |------------|-------------------------------------------------------------|---------------------|
 | macAddress | MAC address of the WiFi interface, e.g. "24:0a:c4:12:45:56" | "24:0a:c4:00:01:10" |
 
+Without `macAddress`, each board in a [multi-board simulation](../vscode/project-config#multiple-boards) gets the next address: the first board gets `24:0a:c4:00:01:10`, the second `24:0a:c4:00:01:11`.
+
 ### Choosing a different chip revision
 
 For the ESP32-P4, you can choose between different [chip revisions](https://docs.espressif.com/projects/esp-idf/en/stable/esp32p4/api-reference/system/chip_revision.html) by adding the following attribute to the chip:

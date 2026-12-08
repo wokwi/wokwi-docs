@@ -49,6 +49,7 @@ Before simulating any of the following projects, you need to compile the code an
 
 - [WiFi + FreeRTOS Tasks](https://github.com/wokwi/esp32-idf-hello-wifi)
 - [SSD1306 OLED with LVGL Graphics](https://github.com/wokwi/esp-idf-oled-ssd1306)
+- [ESP-NOW between two ESP32-C3 boards](https://github.com/wokwi/esp32-c3-espnow-demo) - Press the button on one board to toggle the LED on the other
 
 ### STM32 Examples
 

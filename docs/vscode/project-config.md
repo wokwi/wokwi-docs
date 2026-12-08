@@ -258,6 +258,8 @@ In diagram.json, the ESP32-C3 comes first, so it owns the Serial Monitor. GPIO4 
 
 To debug both boards at once, see [debugging several boards](./debugging#debug-several-boards).
 
+For a complete example, see the [ESP-NOW demo with two ESP32-C3 boards](https://github.com/wokwi/esp32-c3-espnow-demo).
+
 ## diagram.json
 
 You can copy the [diagram file](../diagram-format) from an existing project on [Wokwi.com](https://wokwi.com). For instance, if you are working on an ESP32 project, you can copy the contents of diagram.json from https://wokwi.com/projects/new/esp32.

@@ -2,7 +2,7 @@
 title: ESP32 WiFi Networking
 sidebar_label: ESP32 WiFi
 description: Simulate WiFi and internet access for ESP32 projects using Wokwi, including public/private gateways, HTTP/MQTT, and local networking.
-keywords: [ ESP32, WiFi, IoT, MQTT, Private Gateway, MicroPython, Arduino]
+keywords: [ ESP32, WiFi, IoT, MQTT, Private Gateway, MicroPython, Arduino, ESP-NOW]
 ---
 
 Wokwi simulates a WiFi network with full internet access. You can use the [ESP32](./esp32) together with the virtual WiFi to prototype IoT projects. Common use cases include:
@@ -204,6 +204,10 @@ The Time field in the packet capture uses the simulation clock time. It may adva
 ### Limitations
 
 The Wokwi IoT Gateway supports both TCP and UDP. It does not support the ICMP protocol, so the Ping functionality is not available.
+
+## ESP-NOW
+
+Boards in the same simulation share one simulated WiFi radio, so they can talk to each other over ESP-NOW. Running two boards in one simulation requires [Wokwi for VS Code](../vscode/project-config#multiple-boards). For a complete example, see the [ESP-NOW demo with two ESP32-C3 boards](https://github.com/wokwi/esp32-c3-espnow-demo).
 
 ## Project Examples
 
