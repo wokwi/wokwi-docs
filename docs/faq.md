@@ -42,10 +42,8 @@ Go to [https://wokwi.com/dashboard/subscriptions](https://wokwi.com/dashboard/su
 
 ## How do I use multiple microcontrollers in a single project?
 
-Unfortunately this is currently unsupported.
+[Wokwi for VS Code](/docs/vscode/project-config.md#multiple-boards) can simulate two ESP32-family boards in one circuit, wired together like any other parts. Each board runs its own firmware.
 
-Depending on your goals, consider using multiple simulations running in separate browser/VS Code instances paired with
+On wokwi.com and in the Wokwi CLI, only the first microcontroller in the diagram runs. There, consider using multiple simulations running in separate browser instances paired with
 the [private IoT gateway](/docs/guides/esp32-wifi.md#the-private-gateway). This will allow the microcontrollers to
 connect to your local network and communicate that way.
-
-Connecting them together with wires is not possible at this time.

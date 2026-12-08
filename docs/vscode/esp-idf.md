@@ -39,6 +39,8 @@ Then create `diagram.json` with a board for the target chip, for example by copy
 
 Press **F1** and select "**Wokwi: Start Simulator**". Whenever you run `idf.py build` again, Wokwi reloads the new firmware.
 
+To run two ESP-IDF apps on two boards that talk to each other, give each board its own `[[mcu]]` section pointing at that app's `flasher_args.json`, as described in [multiple boards in wokwi.toml](./project-config#multiple-boards).
+
 ## What Wokwi reads from flasher_args.json
 
 - **Images and offsets** - every entry in `flash_files` is loaded at its offset. Paths are relative to the directory of `flasher_args.json`.
@@ -52,6 +54,8 @@ If you build with `idf.py -B <dir>`, point `firmware` and `elf` at that director
 ## Debugging
 
 Add `gdbServerPort = 3333` to `wokwi.toml` and follow the [debugging guide](./debugging#esp-idf-projects) to attach the VS Code debugger, or [attach GDB from the command line](../wokwi-ci/cli-usage#debugging-with-gdb).
+
+To debug two boards at once, see [debugging several boards](./debugging#debug-several-boards).
 
 ## Troubleshooting
 

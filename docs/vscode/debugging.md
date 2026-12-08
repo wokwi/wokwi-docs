@@ -69,6 +69,47 @@ Start the Wokwi simulator by pressing **F1** and then selecting "**Wokwi: Start 
 You need to start Wokwi before starting the debugger. If you start the debugger first, it will fail to connect to the simulator.
 :::
 
+## Debug several boards
+
+:::info
+Requires Wokwi for VS Code **5.0.0** or newer.
+:::
+
+In a [multi-board simulation](./project-config#multiple-boards), each board has its own GDB server. Set a different `gdbServerPort` in each `[[mcu]]` section of `wokwi.toml`, then add one launch configuration per board and a `compounds` entry that starts them together:
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "c3 (sender)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/sender/build/sender.elf",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/local/bin/riscv32-esp-elf-gdb",
+      "miDebuggerServerAddress": "localhost:3333"
+    },
+    {
+      "name": "esp (echo)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/echo/build/echo.elf",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/local/bin/xtensa-esp32-elf-gdb",
+      "miDebuggerServerAddress": "localhost:3334"
+    }
+  ],
+  "compounds": [{ "name": "Both boards", "configurations": ["c3 (sender)", "esp (echo)"] }]
+}
+```
+
+Each configuration needs the GDB for its board's architecture: the ESP32-C3 is RISC-V and the ESP32 is Xtensa. `${command:espIdf.getToolchainGdb}` returns the GDB of the project's current target, so it only fits when both boards share an architecture.
+
+"**Wokwi: Start Simulator and Wait for Debugger**" keeps the simulation paused until every board with a `gdbServerPort` has a debugger attached. The simulator toolbar shows which boards it is still waiting for. Select "Both boards" in the Run and Debug view and press **F5** to attach to both.
+
 ## Troubleshooting
 
 If you get an error message saying "Remote 'g' packet reply is too long", you are probably using a GDB version that is incompatible with the microcontroller architecture (e.g. using avr-gdb with an ESP32 project). Make sure you are using the correct GDB version for your project's microcontroller.

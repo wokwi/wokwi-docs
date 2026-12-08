@@ -102,6 +102,8 @@ If your simulation project contains code, the diagram should include a microcont
 - `board-xiao-esp32-c6` - ESP32-C6
 - `board-xiao-esp32-s3` - ESP32-S3
 
+If the diagram has more than one microcontroller, only the first one in the `parts` list runs. The exception is Wokwi for VS Code, which can run two ESP32-family boards together (see [multiple boards in wokwi.toml](vscode/project-config#multiple-boards)).
+
 :::tip
 Instead of manually specifying the left/top coordinates for each item, you
 can drag them with the mouse to the desired position.

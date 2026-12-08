@@ -1,7 +1,7 @@
 ---
 title: Configuring Your Project (wokwi.toml)
 sidebar_label: Project Config
-description: Configure your project using wokwi.toml and diagram.json files, including firmware paths, SD card contents, serial forwarding, custom chips, and network settings.
+description: Configure your project using wokwi.toml and diagram.json files, including firmware paths, SD card contents, serial forwarding, custom chips, network settings, and multi-board simulations.
 keywords:
   [
     wokwi.toml,
@@ -11,6 +11,7 @@ keywords:
     custom chips,
     ESP32 WiFi forwarding,
     SD card,
+    multiple boards,
   ]
 ---
 
@@ -126,7 +127,7 @@ To debug the simulated firmware with GDB, add a GDB server port to the `[wokwi]`
 gdbServerPort = 3333
 ```
 
-Both [Wokwi for VS Code](debugging) and the [Wokwi CLI](../wokwi-ci/cli-usage#debugging-with-gdb) read this setting and listen for GDB on that port.
+Both [Wokwi for VS Code](debugging) and the [Wokwi CLI](../wokwi-ci/cli-usage#debugging-with-gdb) read this setting and listen for GDB on that port. With [multiple boards](#multiple-boards), set `gdbServerPort` in each board's `[[mcu]]` section instead.
 
 ### Serial port forwarding
 
@@ -136,7 +137,7 @@ Wokwi for VS Code allows you to connect to the serial port of the simulated micr
 rfc2217ServerPort = 4000
 ```
 
-This will start an RFC2217 server on port 4000. You can connect to the serial port using [the Serial Monitor extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-serial-monitor) (select TCP monitor mode) or [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html) (select Telnet connection type). In addition, you can use PySerial's [RFC2217 support](https://pyserial.readthedocs.io/en/latest/url_handlers.html#rfc2217) to connect to the serial port from your Python code:
+This will start an RFC2217 server on port 4000. With [multiple boards](#multiple-boards), set `rfc2217ServerPort` in each board's `[[mcu]]` section instead. You can connect to the serial port using [the Serial Monitor extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-serial-monitor) (select TCP monitor mode) or [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html) (select Telnet connection type). In addition, you can use PySerial's [RFC2217 support](https://pyserial.readthedocs.io/en/latest/url_handlers.html#rfc2217) to connect to the serial port from your Python code:
 
 ```python
 import serial
@@ -177,6 +178,85 @@ binary = 'chips/inverter.chip.wasm'
 Wokwi also requires a JSON file that describes the chip pins. The JSON file should have the same name as the wasm binary, but with a json extension (e.g. `chips/inverter.chip.json` in the above example). For a complete example, check out [the inverter-chip repo](https://github.com/wokwi/inverter-chip).
 
 You can add multiple chips to your project by adding multiple `[[chip]]` sections, each with a different `name` and `binary`.
+
+### Multiple boards
+
+:::info
+Requires Wokwi for VS Code **5.0.0** or newer.
+:::
+
+Wokwi for VS Code can simulate two ESP32-family boards in one circuit, for example an ESP32-C3 talking to an ESP32 over UART. Both boards run on the same simulation clock.
+
+Add one `[[mcu]]` section per board:
+
+| Key                 | Meaning                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `part`              | The board's `id` in diagram.json (required)                                                  |
+| `firmware`          | The board's firmware, relative to wokwi.toml (required)                                      |
+| `elf`               | The board's ELF file, for debug symbols (optional)                                           |
+| `gdbServerPort`     | Port of a [GDB server](./debugging#debug-several-boards) for this board (optional)           |
+| `rfc2217ServerPort` | Port of an [RFC2217 server](#serial-port-forwarding) for this board's serial port (optional) |
+
+With `[[mcu]]` sections, the `[wokwi]` section keeps only the global keys, such as `version` and `vcdFile`. Move `firmware`, `elf`, `gdbServerPort` and `rfc2217ServerPort` into the `[[mcu]]` sections.
+
+Rules:
+
+- **Every board needs an entry.** Each microcontroller board in diagram.json must have an `[[mcu]]` section.
+- **The first board comes first.** The first `[[mcu]]` section must be for the first board in the `parts` list of diagram.json.
+- **Two ESP32-family boards at most.** Both boards must be from the ESP32 family, such as an ESP32, ESP32-S3 or ESP32-C3.
+- **The Serial Monitor belongs to the first board.** If diagram.json connects `$serialMonitor`, it must connect to the first board.
+- **No duplicates.** No two sections may share a `part`, `gdbServerPort` or `rfc2217ServerPort`.
+
+Each board gets its own terminal, named after its part, such as `Wokwi Terminal: c3`. GDB and RFC2217 servers are opened only for the boards that set the port. When you rebuild any of the boards, the whole simulation restarts.
+
+[Port forwarding](#iot-gateway-esp32-wifi) (`[[net.forward]]`) supports at most one board with Wi-Fi. It works with an ESP32-H2 or ESP32-P4 next to a Wi-Fi board, but not with two Wi-Fi boards.
+
+Without `[[mcu]]` sections, only the first board in diagram.json runs.
+
+#### Example: two boards over UART
+
+This project has two ESP-IDF apps in the `sender` and `echo` folders. The ESP32-C3 runs `sender` and the ESP32 runs `echo`:
+
+```toml
+[wokwi]
+version = 1
+
+[[mcu]]
+part = 'c3'
+firmware = 'sender/build/flasher_args.json'
+elf = 'sender/build/sender.elf'
+gdbServerPort = 3333
+rfc2217ServerPort = 4000
+
+[[mcu]]
+part = 'esp'
+firmware = 'echo/build/flasher_args.json'
+elf = 'echo/build/echo.elf'
+gdbServerPort = 3334
+rfc2217ServerPort = 4001
+```
+
+In diagram.json, the ESP32-C3 comes first, so it owns the Serial Monitor. GPIO4 (TX) of each board connects to GPIO5 (RX) of the other:
+
+```json
+{
+  "version": 1,
+  "author": "Wokwi",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c3-devkitm-1", "id": "c3", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 250, "attrs": {} }
+  ],
+  "connections": [
+    ["c3:TX", "$serialMonitor:RX", "", []],
+    ["c3:RX", "$serialMonitor:TX", "", []],
+    ["c3:4", "esp:D5", "green", []],
+    ["c3:5", "esp:D4", "blue", []]
+  ]
+}
+```
+
+To debug both boards at once, see [debugging several boards](./debugging#debug-several-boards).
 
 ## diagram.json
 
