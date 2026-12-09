@@ -21,7 +21,7 @@ Passive Infrared (PIR) motion sensor.
 | ----------- | --------------------------------------------------------------------------- | ------------- |
 | delayTime   | The number of seconds OUT pin will stay high                                | "5"           |
 | inhibitTime | The number of seconds the sensor will ignore motion when OUT returns to low | "1.2"         |
-| retrigger   | Set to "0" to disable retriggering                                          | ""            |
+| retrigger   | Set to "0" to disable retriggering                                          | "0"           |
 
 ## Using the sensor
 
